@@ -24,6 +24,7 @@ jest.mock("./service/userService.js", () => ({
   addUser: jest.fn(),
   extendExpiration: jest.fn(),
   extendExpirationById: jest.fn().mockResolvedValue({ id: 1, delta: 2 }),
+  resetPasswordById: jest.fn().mockResolvedValue(true),
 }));
 
 describe("combined Cloud Run service", () => {
@@ -123,6 +124,39 @@ describe("combined Cloud Run service", () => {
   it("keeps the prefixed API protected", async () => {
     await request.get("/api/users").query({ offset: 0, limit: 5 }).expect(401);
     await request.put("/api/extendById").send({ id: 1, quantity: 1 }).expect(401);
+    await request.put("/api/resetPassword").send({ id: 1, password: "123" }).expect(401);
+  });
+
+  it("resets a password only for an authenticated administrator and clears cached users", async () => {
+    const { resetPasswordById } = require("./service/userService.js");
+    const signin = await request.get("/api/signin")
+      .query({ username: "test-admin", password: "test-password" }).expect(200);
+    const cookie = signin.headers["set-cookie"][0].split(";")[0];
+    nodeCache.set("cached-user", "old hash");
+    const response = await request.put("/api/resetPassword").set("Cookie", cookie)
+      .send({ id: "42", password: "00123" }).expect(204);
+    expect(response.text).toBe("");
+    expect(resetPasswordById).toHaveBeenLastCalledWith(42, "00123");
+    expect(nodeCache.has("cached-user")).toBe(false);
+  });
+
+  it("rejects invalid reset requests, missing users, and storage errors", async () => {
+    const { resetPasswordById } = require("./service/userService.js");
+    const signin = await request.get("/api/signin")
+      .query({ username: "test-admin", password: "test-password" }).expect(200);
+    const cookie = signin.headers["set-cookie"][0].split(";")[0];
+    resetPasswordById.mockClear();
+    for (const body of [{}, { id: 0, password: "123" }, { id: "1x", password: "123" },
+      { id: 1, password: "" }, { id: 1, password: "abc" }, { id: 1, password: 123 }]) {
+      await request.put("/api/resetPassword").set("Cookie", cookie).send(body).expect(400);
+    }
+    expect(resetPasswordById).not.toHaveBeenCalled();
+    resetPasswordById.mockResolvedValueOnce(false);
+    await request.put("/api/resetPassword").set("Cookie", cookie)
+      .send({ id: 1, password: "123" }).expect(404, { error: "User not found" });
+    resetPasswordById.mockRejectedValueOnce(new Error("Database unavailable"));
+    await request.put("/api/resetPassword").set("Cookie", cookie)
+      .send({ id: 1, password: "123" }).expect(500, { error: "Could not reset password" });
   });
 
   it("allows username-only expiration lookup without administrator authentication", async () => {

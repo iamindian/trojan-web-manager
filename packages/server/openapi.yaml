@@ -226,6 +226,42 @@ paths:
                     additionalProperties: false
         '401':
           $ref: '#/components/responses/Unauthorized'
+  /resetPassword:
+    put:
+      tags:
+        - Users
+      summary: Reset a user's password by ID
+      description: The numeric password is hashed using the stored username before saving.
+      security:
+        - AccessTokenCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - id
+                - password
+              properties:
+                id:
+                  type: integer
+                  minimum: 1
+                password:
+                  type: string
+                  format: password
+                  pattern: '^[0-9]+$'
+      responses:
+        '204':
+          description: The password was reset.
+        '400':
+          description: Invalid user ID or password.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: User not found.
+        '500':
+          description: The password could not be saved.
   /adduser:
     post:
       tags:

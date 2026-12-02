@@ -12,6 +12,8 @@ Use the username search field to filter all users, including those not yet loade
 Plain text matches anywhere; `*` matches any number of characters (for example
 `alice*smith`). Clearing the field restores all users. Matching case sensitivity
 follows the database collation.
+On a user detail page, administrators can reset the user's numeric password
+independently of renewing the subscription.
 ![login capture](./captures/login.png?raw=true "login")
 ![query capture](./captures/query.png?raw=true "query")
 ![renew capture](./captures/renew.png?raw=true "renew")
