@@ -7,7 +7,7 @@ import AxiosNavigator from './AxiosNavigator'
 import { NavLink, Outlet, useMatch, useNavigate } from 'react-router-dom';
 import auth from '../auth';
 import AppBar from '@mui/material/AppBar';
-import { Box, Button, Breadcrumbs, Container, Link, Toolbar, ThemeProvider, IconButton, Menu, MenuItem, Typography } from "@mui/material";
+import { Box, Button, Container, Toolbar, ThemeProvider, IconButton, Menu, MenuItem } from "@mui/material";
 import { createTheme } from '@mui/material/styles';
 import AccountCircle from '@mui/icons-material/AccountCircle';
 
@@ -133,14 +133,9 @@ function Layout() {
                 </Button>
                 {isAuthenticated == "true" ? <Button color="inherit" component={NavLink} to="/admin" end>Add</Button> : ""}
                 {isAuthenticated == "true" ? <Button color="inherit" component={NavLink} to="/users" end>Users</Button> : ""}
+                {userDetailMatch && <Button color="inherit" component={NavLink} to={userDetailMatch.pathname} end>Detail</Button>}
                 {isAuthenticated == "true" ? "" : <Button color="inherit" component={NavLink} to="/login" end>Sign In</Button>}
               </Box>
-              {userDetailMatch && (
-                <Breadcrumbs aria-label="breadcrumb" sx={{ ml: 2, color: "inherit" }}>
-                  <Link component={NavLink} to="/users" color="inherit">Users</Link>
-                  <Typography color="inherit" aria-current="page">Detail</Typography>
-                </Breadcrumbs>
-              )}
               <Box sx={{ flexGrow: 1 }} ></Box>
               {isAuthenticated == "true" && <Box>
                 <IconButton
