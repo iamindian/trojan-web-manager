@@ -1,5 +1,6 @@
 import { Op, QueryTypes } from "sequelize";
-import { init, getUsers, getUserExpiration } from "./userService.js";
+import { init, getUsers, getUserExpiration, resetPasswordById } from "./userService.js";
+import { ssh224 } from "../utils/index.js";
 
 describe("username search", () => {
   it.each([
@@ -44,10 +45,32 @@ describe("username-only expiration lookup", () => {
       type: QueryTypes.SELECT,
       raw: true,
     });
+
   });
 
   it("preserves an empty result for a username that does not exist", async () => {
     await init({ query: jest.fn().mockResolvedValue([]) });
     await expect(getUserExpiration("missing")).resolves.toEqual([]);
+  });
+});
+
+describe("password reset", () => {
+  it("hashes the new password with the stored username and saves the user", async () => {
+    const user = { username: "alice", password: "old hash", save: jest.fn().mockResolvedValue() };
+    const findOne = jest.fn().mockResolvedValue(user);
+    await init({ models: { User: { findOne } } });
+    await expect(resetPasswordById(42, "00123")).resolves.toBe(true);
+    expect(findOne).toHaveBeenCalledWith({ where: { id: 42 } });
+    expect(user.password).toBe(ssh224("alice", "00123"));
+    expect(user.save).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports missing users and propagates save errors", async () => {
+    const findOne = jest.fn().mockResolvedValueOnce(null).mockResolvedValueOnce({
+      username: "alice", save: jest.fn().mockRejectedValue(new Error("save failed")),
+    });
+    await init({ models: { User: { findOne } } });
+    await expect(resetPasswordById(42, "123")).resolves.toBe(false);
+    await expect(resetPasswordById(42, "123")).rejects.toThrow("save failed");
   });
 });
