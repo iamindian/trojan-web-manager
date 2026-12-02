@@ -1,6 +1,6 @@
 import "./index.css";
 import { createRoot } from "react-dom/client";
-import { defer, createBrowserRouter, Outlet, RouterProvider, useRouteError, isRouteErrorResponse, redirect, NavLink } from "react-router-dom";
+import { defer, createBrowserRouter, RouterProvider, redirect } from "react-router-dom";
 import { Provider } from "react-redux";
 import configureStore from './configureStore'
 import axios from "axios";
@@ -72,33 +72,9 @@ const router = createBrowserRouter([
         }
       },
     ],
-    // errorElement: <RootBoundary />,
   },
 
 ]);
-function RootBoundary() {
-  const error = useRouteError();
-
-  if (isRouteErrorResponse(error)) {
-    if (error.status === 404) {
-      return <div>This page doesn't exist!</div>;
-    }
-
-    if (error.status === 401) {
-      return <div>You aren't authorized to see this</div>;
-    }
-
-    if (error.status === 503) {
-      return <div>Looks like our API is down</div>;
-    }
-
-    if (error.status === 418) {
-      return <div>🫖</div>;
-    }
-  }
-
-  return <div>something wrong</div>;
-}
 createRoot(document.getElementById("root")).render(
 
   <Provider store={store}>

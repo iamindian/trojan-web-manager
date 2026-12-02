@@ -12,6 +12,8 @@ const columns = "80px minmax(180px, 1fr) 120px 160px 180px";
 const rowStyle = { display: "grid", gridTemplateColumns: columns, alignItems: "center" };
 const cellStyle = { px: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
 
+// Runtime prop validation is not used for this internal component.
+// eslint-disable-next-line react/prop-types
 function UsersTable({ username }) {
     const navigate = useNavigate();
     const [users, setUsers] = useState([]);
@@ -54,6 +56,8 @@ function UsersTable({ username }) {
 
     useEffect(() => () => controller.current?.abort(), []);
 
+    // React Window supplies these component props.
+    // eslint-disable-next-line react/prop-types
     const Row = ({ index, style }) => {
         const user = users[index];
         if (!user) {

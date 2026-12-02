@@ -5,9 +5,8 @@ import useCheckPassword from "../hooks/useCheckPassword"
 import { useNavigate } from "react-router-dom";
 import { Stack, Button } from "@mui/material"
 import { signin } from "../api/userService";
-import Typography from '@mui/material/Typography';
-import auth from "../auth"
-function Login(props) {
+
+function Login() {
     const navigate = useNavigate();
     const [username, usernameError, checkUsername] = useCheckUsername()
     const [password, passwordError, checkPassword] = useCheckPassword()

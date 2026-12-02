@@ -1,4 +1,3 @@
-/* eslint-disable react/jsx-no-target-blank */
 import Typography from '@mui/material/Typography';
 import { useSelector, useDispatch } from 'react-redux'
 import { useOutletContext } from 'react-router-dom';

@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom"
-import { signin } from "../api/userService";
-function AxiosNavigator(props) {
+
+function AxiosNavigator() {
   const navRef = useRef(useNavigate());
   useEffect(() => {
     const intercetpor = axios.interceptors.response.use(
@@ -19,7 +19,6 @@ function AxiosNavigator(props) {
         return Promise.reject(error);
       }
     );
-    // signin("","");
     return () => {
       axios.interceptors.response.eject(intercetpor);
     };
