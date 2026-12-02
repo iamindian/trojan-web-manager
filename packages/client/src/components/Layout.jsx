@@ -1,19 +1,20 @@
 
-import { useEffect, useState, useRef, Fagment } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useSnackbar } from '@mui/base/useSnackbar';
 import { ClickAwayListener } from '@mui/base/ClickAwayListener';
 import { css, keyframes, styled } from '@mui/system';
 import AxiosNavigator from './AxiosNavigator'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useMatch, useNavigate } from 'react-router-dom';
 import auth from '../auth';
 import AppBar from '@mui/material/AppBar';
-import { Box, Button, Container, Grid, Toolbar, ThemeProvider, IconButton, Paper, Menu, MenuItem } from "@mui/material";
+import { Box, Button, Breadcrumbs, Container, Link, Toolbar, ThemeProvider, IconButton, Menu, MenuItem, Typography } from "@mui/material";
 import { createTheme } from '@mui/material/styles';
 import AccountCircle from '@mui/icons-material/AccountCircle';
 
 
 function Layout() {
   const navigate = useNavigate();
+  const userDetailMatch = useMatch("/admin/:id");
   const [accountMenu, setAccountMenu] = useState(null);
   const [signingOut, setSigningOut] = useState(false);
   const theme = createTheme({
@@ -34,11 +35,6 @@ function Layout() {
   });
   const [isAuthenticated, setIsAuthenticated] = useState(() => sessionStorage.getItem("isAuthenticated") || "false");
   const listener = useRef(null);
-  const blue = {
-    200: '#99CCF3',
-    400: '#3399FF',
-    500: '#007FFF',
-  };
   const grey = {
     50: '#f6f8fa',
     100: '#eaeef2',
@@ -139,6 +135,12 @@ function Layout() {
                 {isAuthenticated == "true" ? <Button color="inherit" component={NavLink} to="/users" end>Users</Button> : ""}
                 {isAuthenticated == "true" ? "" : <Button color="inherit" component={NavLink} to="/login" end>Sign In</Button>}
               </Box>
+              {userDetailMatch && (
+                <Breadcrumbs aria-label="breadcrumb" sx={{ ml: 2, color: "inherit" }}>
+                  <Link component={NavLink} to="/users" color="inherit">Users</Link>
+                  <Typography color="inherit" aria-current="page">Detail</Typography>
+                </Breadcrumbs>
+              )}
               <Box sx={{ flexGrow: 1 }} ></Box>
               {isAuthenticated == "true" && <Box>
                 <IconButton
