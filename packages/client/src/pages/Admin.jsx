@@ -94,7 +94,7 @@ function Admin() {
         {id && (
           <Breadcrumbs aria-label="breadcrumb">
             <Link component={RouterLink} to="/users" style={{ paddingLeft: 0 }}>Users</Link>
-            <Typography color="text.primary" aria-current="page">Renew</Typography>
+            <Typography color="text.primary" aria-current="page">Detail</Typography>
           </Breadcrumbs>
         )}
         <Suspense fallback={<div>User information fetching</div>}>
