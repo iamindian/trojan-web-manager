@@ -123,6 +123,7 @@ function Admin() {
                       <TextField
                         label="New password"
                         type="password"
+                        variant="standard"
                         autoComplete="new-password"
                         value={newPassword}
                         onChange={(event) => {
