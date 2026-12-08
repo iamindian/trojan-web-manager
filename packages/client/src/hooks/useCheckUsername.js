@@ -1,6 +1,6 @@
 import { useState } from "react";
 function useCheckUsername() {
-    const userRegex = /^[a-zA-Z@_.]+$/;
+    const userRegex = /^[a-zA-Z0-9@_.]+$/;
     const [username, setUsername] = useState("");
     const [usernameError, setUsernameError] = useState(false);
     function checkUsername(e) {
