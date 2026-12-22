@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Rocket">
+  <g transform="translate(32 32) rotate(45) scale(1.18) translate(-32 -32)" stroke="#1E293B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Outer and inner cartoon exhaust flames -->
+    <path d="M25.5 43.5 C24 50 28 55 32 58.5 C36 55 40 50 38.5 43.5 Z" fill="#F97316" />
+    <path d="M28.2 43.5 C27.5 47.8 29.8 51.4 32 53.8 C34.2 51.4 36.5 47.8 35.8 43.5 Z" fill="#FDE047" stroke="#F59E0B" stroke-width="1.2" />
+
+    <!-- Left and right tail fins -->
+    <path d="M23.5 31 C18.5 33 15 37.5 14.5 44 C18.5 42.8 21.5 41.2 24.5 40.5 Z" fill="#EF4444" />
+    <path d="M40.5 31 C45.5 33 49 37.5 49.5 44 C45.5 42.8 42.5 41.2 39.5 40.5 Z" fill="#DC2626" />
+
+    <!-- Engine nozzle -->
+    <path d="M25 39.5 L23.5 44 L40.5 44 L39 39.5 Z" fill="#64748B" />
+
+    <!-- Rocket body fuselage -->
+    <path d="M32 6 C25.5 13 21.8 25.5 23.5 40 L40.5 40 C42.2 25.5 38.5 13 32 6 Z" fill="#F8FAFC" />
+
+    <!-- Subtle right-side shading on fuselage -->
+    <path d="M32 6 C36.2 13 38.2 25.5 36.5 40 L40.5 40 C42.2 25.5 38.5 13 32 6 Z" fill="#CBD5E1" stroke="none" />
+
+    <!-- Nose cone -->
+    <path d="M32 6 C28.2 10.1 25.3 14.8 23.8 19.5 L40.2 19.5 C38.7 14.8 35.8 10.1 32 6 Z" fill="#EF4444" />
+
+    <!-- Nose cone highlight -->
+    <path d="M27.4 16.8 C28.2 14.2 29.4 11.8 30.8 9.8" fill="none" stroke="#FCA5A5" stroke-width="1.8" />
+
+    <!-- Outer body contour -->
+    <path d="M32 6 C25.5 13 21.8 25.5 23.5 40 L40.5 40 C42.2 25.5 38.5 13 32 6 Z" fill="none" />
+
+    <!-- Center tail fin -->
+    <path d="M32 34 C30.4 37.5 30.2 42 32 45.8 C33.8 42 33.6 37.5 32 34 Z" fill="#EF4444" />
+
+    <!-- Porthole window -->
+    <circle cx="32" cy="27.5" r="6.2" fill="#CBD5E1" stroke-width="2" />
+    <circle cx="32" cy="27.5" r="3.9" fill="#38BDF8" stroke-width="1.6" />
+    <circle cx="30.6" cy="26.1" r="1.2" fill="#E0F2FE" stroke="none" />
+  </g>
+</svg>
