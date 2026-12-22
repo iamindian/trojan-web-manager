@@ -123,7 +123,7 @@ function Layout() {
     <div className="navigater">
       <ThemeProvider theme={theme}>
         <AppBar style={{ display: "flex", width: "100%", position: "fixed", left: "0px", top: "0px" }}>
-          <Container maxWidth="xl">
+          <Container maxWidth={false}>
             <Toolbar disableGutters>
 
               <Box>
