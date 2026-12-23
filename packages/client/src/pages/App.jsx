@@ -7,7 +7,9 @@ import Stack from '@mui/material/Stack';
 import SendIcon from '@mui/icons-material/Send';
 import TwmUsername from '../components/TwmUsername';
 import useCheckUsername from '../hooks/useCheckUsername';
+import { useI18n } from '../i18n/I18nContext';
 function App() {
+  const { t } = useI18n();
   const [username, usernameError, checkUsername] = useCheckUsername();
   const { openAlert } = useOutletContext();
   const expReducer = useSelector((state) => state.expReducer)
@@ -37,7 +39,7 @@ function App() {
       const response = await getExpiration(username)
       dispatch(update(response.data))
     } catch (error) {
-      openAlert(error.response?.data?.error || error.message);
+      openAlert(error.response?.data?.error || error.message || t("alerts.queryError"));
     } finally {
       dispatch(loaded());
     }
@@ -57,9 +59,9 @@ function App() {
           }
           dispatch(loading());
           fetchExpiration();
-        }} variant="contained" loading={expReducer.loading} endIcon={<SendIcon />}>Query</LoadingButton>
+        }} variant="contained" loading={expReducer.loading} endIcon={<SendIcon />}>{t("query.submit")}</LoadingButton>
         <Typography sx={{ fontSize: 18 }} color="text.secondary">
-          Expiration: {expReducer.expiration} days
+          {t("query.expiration", { days: expReducer.expiration })}
         </Typography>
       </Stack>
     </div >

@@ -10,9 +10,12 @@ import AppBar from '@mui/material/AppBar';
 import { Box, Button, Container, Toolbar, ThemeProvider, IconButton, Menu, MenuItem } from "@mui/material";
 import { createTheme } from '@mui/material/styles';
 import AccountCircle from '@mui/icons-material/AccountCircle';
+import LanguageSwitcher from './LanguageSwitcher';
+import { useI18n } from '../i18n/I18nContext';
 
 
 function Layout() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const userDetailMatch = useMatch("/admin/:id");
   const [accountMenu, setAccountMenu] = useState(null);
@@ -103,7 +106,7 @@ function Layout() {
       navigate("/login");
     } catch (error) {
       setAccountMenu(null);
-      openAlert("Could not sign out. Please try again.");
+      openAlert(t("alerts.signOutError"));
     } finally {
       setSigningOut(false);
     }
@@ -128,19 +131,20 @@ function Layout() {
 
               <Box>
                 <Button color="inherit" component={NavLink} to="/" >
-                  Query
+                  {t("nav.query")}
                   {/* <NavLink >Query</NavLink> */}
                 </Button>
-                {isAuthenticated == "true" ? <Button color="inherit" component={NavLink} to="/admin" end>Add</Button> : ""}
-                {isAuthenticated == "true" ? <Button color="inherit" component={NavLink} to="/users" end>Users</Button> : ""}
-                {userDetailMatch && <Button color="inherit" component={NavLink} to={userDetailMatch.pathname} end>Detail</Button>}
-                {isAuthenticated == "true" ? "" : <Button color="inherit" component={NavLink} to="/login" end>Sign In</Button>}
+                {isAuthenticated == "true" ? <Button color="inherit" component={NavLink} to="/admin" end>{t("nav.add")}</Button> : ""}
+                {isAuthenticated == "true" ? <Button color="inherit" component={NavLink} to="/users" end>{t("nav.users")}</Button> : ""}
+                {userDetailMatch && <Button color="inherit" component={NavLink} to={userDetailMatch.pathname} end>{t("nav.detail")}</Button>}
+                {isAuthenticated == "true" ? "" : <Button color="inherit" component={NavLink} to="/login" end>{t("nav.signIn")}</Button>}
               </Box>
               <Box sx={{ flexGrow: 1 }} ></Box>
+              <LanguageSwitcher />
               {isAuthenticated == "true" && <Box>
                 <IconButton
                   size="large"
-                  aria-label="account of current user"
+                  aria-label={t("nav.accountAriaLabel")}
                   aria-controls="menu-appbar"
                   aria-haspopup="true"
                   aria-expanded={Boolean(accountMenu)}
@@ -155,7 +159,7 @@ function Layout() {
                   open={Boolean(accountMenu)}
                   onClose={() => setAccountMenu(null)}
                 >
-                  <MenuItem onClick={signOut} disabled={signingOut}>Sign out</MenuItem>
+                  <MenuItem onClick={signOut} disabled={signingOut}>{t("nav.signOut")}</MenuItem>
                 </Menu>
               </Box>}
 

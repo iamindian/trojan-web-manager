@@ -14,8 +14,10 @@ import TwmUsername from '../components/TwmUsername';
 // import ReactJson from 'react-json-view'
 import { useLoaderData, useParams, Await, useOutletContext } from 'react-router-dom';
 import TwmPassword from '../components/TwmPassword';
+import { useI18n } from '../i18n/I18nContext';
 
 function Admin() {
+  const { t } = useI18n();
   let user = useLoaderData();
   const { id } = useParams();
   const [username, usernameError, checkUsername] = useCheckUsername();
@@ -44,9 +46,9 @@ function Admin() {
       const resp = await user.userPromise;
       const response = await extendById(resp.data.users[0].id, quantity);
       dispatch(update(response.data));
-      openAlert(`${response.data.username} expiration has been extended ${quantity} months successfully`);
+      openAlert(t("admin.renewSuccess", { username: response.data.username, quantity }));
     } catch (error) {
-      openAlert(error.response?.data?.error || error.message || "Could not renew expiration. Please try again.");
+      openAlert(error.response?.data?.error || error.message || t("admin.renewError"));
     } finally {
       dispatch(loaded());
     }
@@ -55,16 +57,16 @@ function Admin() {
     try {
       const response = await addUser(username, password);
       dispatch(loaded());
-      openAlert(`${response.data.username} has been added successfully`);
+      openAlert(t("admin.addSuccess", { username: response.data.username }));
     } catch (e) {
-      openAlert(e);
+      openAlert(e?.response?.data?.error || e?.message || t("admin.addError"));
       dispatch(loaded());
     }
   }
   const resetPassword = async (event) => {
     event.preventDefault();
     if (!/^[0-9]+$/.test(newPassword)) {
-      setResetPasswordError("Enter a numeric password.");
+      setResetPasswordError(t("admin.resetPasswordValidation"));
       return;
     }
     setResettingPassword(true);
@@ -72,9 +74,9 @@ function Admin() {
     try {
       await resetPasswordById(id, newPassword);
       setNewPassword("");
-      openAlert("Password reset successfully.");
+      openAlert(t("admin.resetPasswordSuccess"));
     } catch (error) {
-      setResetPasswordError(error.response?.data?.error || "Could not reset password. Please try again.");
+      setResetPasswordError(error.response?.data?.error || t("admin.resetPasswordError"));
     } finally {
       setResettingPassword(false);
     }
@@ -85,9 +87,9 @@ function Admin() {
       display: "flex", justifyContent: "center", alignItem: "center", padding: "16px"
     }}>
       <Stack spacing={2}>
-        <Suspense fallback={<div>User information fetching</div>}>
+        <Suspense fallback={<div>{t("admin.loadingUser")}</div>}>
           <Await resolve={user.userPromise} errorElement={
-            <div>Fail to fetch user information</div>
+            <div>{t("admin.loadUserError")}</div>
           }>
             {(data) => {
               return (
@@ -97,13 +99,13 @@ function Admin() {
                   {id && (
                     <>
                       <Stack spacing={1}>
-                        <Typography variant="h6">Renew expiration</Typography>
+                        <Typography variant="h6">{t("admin.renewTitle")}</Typography>
                         <Divider sx={{ borderStyle: "dashed" }} />
                       </Stack>
                       <TextField
                         onChange={(e) => {
                           setQuantity(e.target.value);
-                        }} variant="standard" type="number" defaultValue={0} label="Month quantity" inputProps={{ min: 0, max: 255, inputMode: 'numeric', pattern: '[0-9]*' }} />
+                        }} variant="standard" type="number" defaultValue={0} label={t("admin.monthQuantity")} inputProps={{ min: 0, max: 255, inputMode: 'numeric', pattern: '[0-9]*' }} />
                     </>
                   )}
 
@@ -113,15 +115,15 @@ function Admin() {
                       id ? extendExpiration() : add();
                     }
 
-                  }} variant="contained" loading={extReducer.loading} endIcon={<SendIcon />}>{id?"Renew":"Add"}</LoadingButton>
+                  }} variant="contained" loading={extReducer.loading} endIcon={<SendIcon />}>{id ? t("admin.renew") : t("admin.add")}</LoadingButton>
                   {id && (
                     <Stack component="form" spacing={2} onSubmit={resetPassword}>
                       <Stack spacing={1}>
-                        <Typography variant="h6">Reset password</Typography>
+                        <Typography variant="h6">{t("admin.resetPasswordTitle")}</Typography>
                         <Divider sx={{ borderStyle: "dashed" }} />
                       </Stack>
                       <TextField
-                        label="New password"
+                        label={t("admin.newPassword")}
                         type="password"
                         variant="standard"
                         autoComplete="new-password"
@@ -131,12 +133,12 @@ function Admin() {
                           setResetPasswordError("");
                         }}
                         error={Boolean(resetPasswordError)}
-                        helperText={resetPasswordError || "Numbers only"}
+                        helperText={resetPasswordError || t("admin.numbersOnly")}
                         inputProps={{ inputMode: "numeric" }}
                         disabled={resettingPassword}
                       />
                       <LoadingButton type="submit" variant="contained" loading={resettingPassword}>
-                        Reset password
+                        {t("admin.resetPasswordSubmit")}
                       </LoadingButton>
                     </Stack>
                   )}

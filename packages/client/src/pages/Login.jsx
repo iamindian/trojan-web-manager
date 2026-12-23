@@ -5,8 +5,10 @@ import useCheckPassword from "../hooks/useCheckPassword"
 import { useNavigate } from "react-router-dom";
 import { Stack, Button } from "@mui/material"
 import { signin } from "../api/userService";
+import { useI18n } from "../i18n/I18nContext";
 
 function Login() {
+    const { t } = useI18n();
     const navigate = useNavigate();
     const [username, usernameError, checkUsername] = useCheckUsername()
     const [password, passwordError, checkPassword] = useCheckPassword()
@@ -27,7 +29,7 @@ function Login() {
         <Stack spacing={2} direction="column">
             <TwmUsername error={usernameError} onBlur={checkUsername} />
             <TwmPassword error={passwordError} onBlur={checkPassword} />
-            <Button variant="contained" onClick={login}>Sign In</Button>
+            <Button variant="contained" onClick={login}>{t("login.submit")}</Button>
         </Stack>
     </div>)
 }

@@ -5,6 +5,7 @@ import { Provider } from "react-redux";
 import configureStore from './configureStore'
 import axios from "axios";
 import Layout from './components/Layout'
+import { I18nProvider } from './i18n/I18nProvider'
 const prefix = import.meta.env.VITE_API_PREFIX;
 const store = configureStore();
 const router = createBrowserRouter([
@@ -78,9 +79,11 @@ const router = createBrowserRouter([
 createRoot(document.getElementById("root")).render(
 
   <Provider store={store}>
-    <RouterProvider router={router}>
-      
-    </RouterProvider>
+    <I18nProvider>
+      <RouterProvider router={router}>
+
+      </RouterProvider>
+    </I18nProvider>
   </Provider>
 
 );

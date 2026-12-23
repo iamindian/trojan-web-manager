@@ -6,15 +6,36 @@ import InfiniteLoader from "react-window-infinite-loader";
 import axios from "axios";
 import moment from "moment";
 import { Alert, Box, Button, Link, TextField, Toolbar, Typography } from "@mui/material";
+import { useI18n } from "../i18n/I18nContext";
 
 const prefix = import.meta.env.VITE_API_PREFIX;
 const columns = "80px minmax(180px, 1fr) 120px 160px 180px";
 const rowStyle = { display: "grid", gridTemplateColumns: columns, alignItems: "center" };
 const cellStyle = { px: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
+const columnDefs = [
+    { key: "id", align: "left" },
+    { key: "username", align: "left" },
+    { key: "quota", align: "right" },
+    { key: "start", align: "left" },
+    { key: "duration", align: "right" },
+];
+
+function formatDate(value, locale) {
+    if (!value) return "--";
+    const parsed = moment(value);
+    if (!parsed.isValid()) return "--";
+    if (locale === "en") return parsed.format("MMM Do YY");
+    return new Intl.DateTimeFormat(locale, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+    }).format(parsed.toDate());
+}
 
 // Runtime prop validation is not used for this internal component.
 // eslint-disable-next-line react/prop-types
 function UsersTable({ username }) {
+    const { locale, t } = useI18n();
     const navigate = useNavigate();
     const [users, setUsers] = useState([]);
     const [total, setTotal] = useState(null);
@@ -61,7 +82,7 @@ function UsersTable({ username }) {
     const Row = ({ index, style }) => {
         const user = users[index];
         if (!user) {
-            return <Box role="row" style={style}><Box role="cell" sx={cellStyle}>Loading...</Box></Box>;
+            return <Box role="row" style={style}><Box role="cell" sx={cellStyle}>{t("users.loading")}</Box></Box>;
         }
         return (
             <Box role="row" aria-rowindex={index + 2} style={style}
@@ -77,7 +98,7 @@ function UsersTable({ username }) {
                 </Box>
                 <Box role="cell" sx={{ ...cellStyle, textAlign: "right" }}>{user.quota}</Box>
                 <Box role="cell" sx={cellStyle}>
-                    {user.start ? moment(user.start).format("MMM Do YY") : "--"}
+                    {formatDate(user.start, locale)}
                 </Box>
                 <Box role="cell" sx={{ ...cellStyle, textAlign: "right" }}>{user.delta}</Box>
             </Box>
@@ -92,27 +113,27 @@ function UsersTable({ username }) {
                         setError("");
                         loader.current?.resetloadMoreItemsCache();
                         loadMoreItems();
-                    }}>Retry</Button>
+                    }}>{t("users.retry")}</Button>
                 }>{error}</Alert>
             )}
             <Box sx={{ flex: 1, minHeight: 0, overflowX: "auto" }}>
-                <Box role="table" aria-label="Users" aria-colcount={5}
+                <Box role="table" aria-label={t("users.tableAriaLabel")} aria-colcount={5}
                     aria-rowcount={total === null ? -1 : total + 1}
                     sx={{ minWidth: 740, height: "100%", display: "flex", flexDirection: "column" }}>
                     <Box role="rowgroup">
                         <Box role="row" sx={{ ...rowStyle, height: 40, fontWeight: "bold",
                             borderBottom: 1, borderColor: "divider", pr: `${scrollbarWidth}px` }}>
-                            {["ID", "Username", "Quota", "Start", "Duration (months)"].map((label, index) => (
-                                <Box key={label} role="columnheader"
-                                    sx={{ ...cellStyle, textAlign: index === 2 || index === 4 ? "right" : "left" }}>
-                                    {label}
+                            {columnDefs.map(({ key, align }) => (
+                                <Box key={key} role="columnheader"
+                                    sx={{ ...cellStyle, textAlign: align }}>
+                                    {t(`users.columns.${key}`)}
                                 </Box>
                             ))}
                         </Box>
                     </Box>
                     <Box role="rowgroup" sx={{ flex: 1, minHeight: 0 }}>
                         {!hasNextPage && !error && users.length === 0 ? (
-                            <Typography sx={{ p: 2 }}>No users found.</Typography>
+                            <Typography sx={{ p: 2 }}>{t("users.empty")}</Typography>
                         ) : (
                             <AutoSizer>
                                 {({ height, width }) => (
@@ -137,6 +158,7 @@ function UsersTable({ username }) {
 }
 
 function Users() {
+    const { t } = useI18n();
     const [search, setSearch] = useState("");
     const [username, setUsername] = useState("");
     useEffect(() => {
@@ -147,9 +169,9 @@ function Users() {
         <Box sx={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column" }}>
             <Toolbar />
             <Box sx={{ p: 2 }}>
-                <TextField fullWidth size="small" label="Search username" value={search}
+                <TextField fullWidth size="small" label={t("users.searchLabel")} value={search}
                     onChange={event => setSearch(event.target.value)}
-                    helperText="Matches anywhere in the username. Use * as a wildcard, e.g. alice*."
+                    helperText={t("users.searchHelper")}
                 />
             </Box>
             <UsersTable key={username} username={username} />

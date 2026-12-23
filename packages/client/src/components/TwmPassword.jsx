@@ -1,6 +1,7 @@
 import TextField from '@mui/material/TextField';
+import { useI18n } from '../i18n/I18nContext';
 const TwmPassword = (props) => {
-    const passwordErrorMessage = "Number allowed only";
-    return <TextField helperText={passwordErrorMessage} {...props} id="standard-username" label="password" variant="standard" /> 
+    const { t } = useI18n();
+    return <TextField helperText={t("fields.passwordHelper")} {...props} id="standard-password" label={t("fields.password")} variant="standard" /> 
 }
 export default TwmPassword;
