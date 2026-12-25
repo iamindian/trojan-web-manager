@@ -34,6 +34,9 @@ export async function extendById(id,quantity){
 export async function resetPasswordById(id,password){
     return await axios.put(`${prefix}/resetPassword`, { id, password });
 }
+export async function deleteUserById(id){
+    return await axios.delete(`${prefix}/users/${encodeURIComponent(id)}`);
+}
 export async function addUser(username, password){
     return await axios.post(`${prefix}/adduser`, {
             username,

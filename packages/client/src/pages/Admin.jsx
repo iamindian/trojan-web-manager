@@ -1,34 +1,47 @@
-import { useState, Suspense } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 
+import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import Divider from '@mui/material/Divider';
 import { useSelector, useDispatch } from 'react-redux'
-import { extendById, addUser, resetPasswordById } from "../api/userService";
+import { extendById, addUser, resetPasswordById, deleteUserById } from "../api/userService";
 import LoadingButton from '@mui/lab/LoadingButton';
 import Stack from '@mui/material/Stack';
 import SendIcon from '@mui/icons-material/Send';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import useCheckPassword from '../hooks/useCheckPassword';
 import useCheckUsername from '../hooks/useCheckUsername';
 import TwmUsername from '../components/TwmUsername';
 // import ReactJson from 'react-json-view'
-import { useLoaderData, useParams, Await, useOutletContext } from 'react-router-dom';
+import { useLoaderData, useParams, useNavigate, Await, useOutletContext } from 'react-router-dom';
 import TwmPassword from '../components/TwmPassword';
+import DeleteUserDialog from '../components/DeleteUserDialog';
 import { useI18n } from '../i18n/I18nContext';
 
 function Admin() {
   const { t } = useI18n();
   let user = useLoaderData();
   const { id } = useParams();
+  const navigate = useNavigate();
   const [username, usernameError, checkUsername] = useCheckUsername();
   const [quantity, setQuantity] = useState(0);
   const [password, passwordError, checkPassword] = useCheckPassword();
   const [newPassword, setNewPassword] = useState("");
   const [resettingPassword, setResettingPassword] = useState(false);
   const [resetPasswordError, setResetPasswordError] = useState("");
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const extReducer = useSelector((state) => state.extReducer)
   const dispatch = useDispatch();
   const { openAlert } = useOutletContext();
+
+  useEffect(() => {
+    setDeleteDialogOpen(false);
+    setDeleteError("");
+  }, [id]);
+
   const update = value => {
     return {
       type: "update",
@@ -81,6 +94,21 @@ function Admin() {
       setResettingPassword(false);
     }
   };
+  const confirmDeleteUser = async (targetUser) => {
+    if (!targetUser) return;
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      await deleteUserById(targetUser.id);
+      setDeleteDialogOpen(false);
+      openAlert(t("deleteUser.success", { username: targetUser.username }));
+      navigate("/users", { replace: true });
+    } catch (error) {
+      setDeleteError(error.response?.data?.error || t("deleteUser.error"));
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   return (
     <div style={{
@@ -92,9 +120,13 @@ function Admin() {
             <div>{t("admin.loadUserError")}</div>
           }>
             {(data) => {
+              const currentUser = data?.data?.users?.[0];
+              if (id && !currentUser) {
+                return <div>{t("admin.loadUserError")}</div>;
+              }
               return (
                 <Stack spacing={2} direction="column">
-                  <TwmUsername disabled={!!id} defaultValue={data.data.users[0].username} error={usernameError} onBlur={checkUsername} />
+                  <TwmUsername disabled={!!id} defaultValue={currentUser?.username || ""} error={usernameError} onBlur={checkUsername} />
                   {id ? "" : <TwmPassword error={passwordError} onBlur={checkPassword} />}
                   {id && (
                     <>
@@ -140,6 +172,38 @@ function Admin() {
                       <LoadingButton type="submit" variant="contained" loading={resettingPassword}>
                         {t("admin.resetPasswordSubmit")}
                       </LoadingButton>
+                    </Stack>
+                  )}
+                  {id && (
+                    <Stack spacing={2}>
+                      <Stack spacing={1}>
+                        <Typography variant="h6" color="error">{t("deleteUser.sectionTitle")}</Typography>
+                        <Divider sx={{ borderStyle: "dashed" }} />
+                      </Stack>
+                      <Button
+                        variant="outlined"
+                        color="error"
+                        startIcon={<DeleteOutlineIcon />}
+                        onClick={() => {
+                          setDeleteError("");
+                          setDeleteDialogOpen(true);
+                        }}
+                      >
+                        {t("deleteUser.button")}
+                      </Button>
+                      <DeleteUserDialog
+                        open={deleteDialogOpen}
+                        username={currentUser.username}
+                        deleting={deleting}
+                        error={deleteError}
+                        onCancel={() => {
+                          if (!deleting) {
+                            setDeleteDialogOpen(false);
+                            setDeleteError("");
+                          }
+                        }}
+                        onConfirm={() => confirmDeleteUser(currentUser)}
+                      />
                     </Stack>
                   )}
                   {/* <ReactJson style={{ marginTop: "24px" }} src={extReducer.user} /> */}

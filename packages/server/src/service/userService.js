@@ -28,6 +28,10 @@ export async function resetPasswordById(id, password) {
   await user.save();
   return true;
 }
+export async function deleteUserById(id) {
+  const deletedCount = await sequelize.models.User.destroy({ where: { id } });
+  return deletedCount > 0;
+}
 export async function getUserExpiration(username) {
   return await sequelize.query("select DATEDIFF(DATE_ADD(start, INTERVAL delta MONTH), now()) as expiration from users where username = :username", {
     replacements: { username },

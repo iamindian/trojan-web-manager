@@ -1,15 +1,18 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Link as RouterLink, useNavigate } from "react-router-dom";
+import { Link as RouterLink, useNavigate, useOutletContext } from "react-router-dom";
 import { FixedSizeList as List } from "react-window";
 import AutoSizer from "react-virtualized-auto-sizer";
 import InfiniteLoader from "react-window-infinite-loader";
 import axios from "axios";
 import moment from "moment";
-import { Alert, Box, Button, Link, TextField, Toolbar, Typography } from "@mui/material";
+import { Alert, Box, Button, IconButton, Link, TextField, Toolbar, Tooltip, Typography } from "@mui/material";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import { deleteUserById } from "../api/userService";
+import DeleteUserDialog from "../components/DeleteUserDialog";
 import { useI18n } from "../i18n/I18nContext";
 
 const prefix = import.meta.env.VITE_API_PREFIX;
-const columns = "80px minmax(180px, 1fr) 120px 160px 180px";
+const columns = "80px minmax(180px, 1fr) 120px 160px 180px 96px";
 const rowStyle = { display: "grid", gridTemplateColumns: columns, alignItems: "center" };
 const cellStyle = { px: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
 const columnDefs = [
@@ -18,6 +21,7 @@ const columnDefs = [
     { key: "quota", align: "right" },
     { key: "start", align: "left" },
     { key: "duration", align: "right" },
+    { key: "actions", align: "center" },
 ];
 
 function formatDate(value, locale) {
@@ -37,10 +41,14 @@ function formatDate(value, locale) {
 function UsersTable({ username }) {
     const { locale, t } = useI18n();
     const navigate = useNavigate();
+    const { openAlert } = useOutletContext();
     const [users, setUsers] = useState([]);
     const [total, setTotal] = useState(null);
     const [error, setError] = useState("");
     const [scrollbarWidth, setScrollbarWidth] = useState(0);
+    const [userToDelete, setUserToDelete] = useState(null);
+    const [deleting, setDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState("");
     const loadedUsers = useRef([]);
     const pending = useRef(null);
     const controller = useRef(null);
@@ -77,6 +85,28 @@ function UsersTable({ username }) {
 
     useEffect(() => () => controller.current?.abort(), []);
 
+    const handleDeleteConfirm = async () => {
+        if (!userToDelete) return;
+        setDeleting(true);
+        setDeleteError("");
+        try {
+            await deleteUserById(userToDelete.id);
+            controller.current?.abort();
+            pending.current = null;
+            loadedUsers.current = loadedUsers.current.filter(item => item.id !== userToDelete.id);
+            setUsers(loadedUsers.current);
+            setTotal(prev => (prev === null ? null : Math.max(0, prev - 1)));
+            loader.current?.resetloadMoreItemsCache();
+            const deletedUsername = userToDelete.username;
+            setUserToDelete(null);
+            openAlert(t("deleteUser.success", { username: deletedUsername }));
+        } catch (err) {
+            setDeleteError(err.response?.data?.error || t("deleteUser.error"));
+        } finally {
+            setDeleting(false);
+        }
+    };
+
     // React Window supplies these component props.
     // eslint-disable-next-line react/prop-types
     const Row = ({ index, style }) => {
@@ -101,6 +131,22 @@ function UsersTable({ username }) {
                     {formatDate(user.start, locale)}
                 </Box>
                 <Box role="cell" sx={{ ...cellStyle, textAlign: "right" }}>{user.delta}</Box>
+                <Box role="cell" sx={{ ...cellStyle, display: "flex", justifyContent: "center" }}>
+                    <Tooltip title={t("deleteUser.confirm")}>
+                        <IconButton
+                            size="small"
+                            color="error"
+                            aria-label={t("users.deleteActionAriaLabel", { username: user.username })}
+                            onClick={event => {
+                                event.stopPropagation();
+                                setDeleteError("");
+                                setUserToDelete(user);
+                            }}
+                        >
+                            <DeleteOutlineIcon fontSize="small" />
+                        </IconButton>
+                    </Tooltip>
+                </Box>
             </Box>
         );
     };
@@ -117,9 +163,9 @@ function UsersTable({ username }) {
                 }>{error}</Alert>
             )}
             <Box sx={{ flex: 1, minHeight: 0, overflowX: "auto" }}>
-                <Box role="table" aria-label={t("users.tableAriaLabel")} aria-colcount={5}
+                <Box role="table" aria-label={t("users.tableAriaLabel")} aria-colcount={columnDefs.length}
                     aria-rowcount={total === null ? -1 : total + 1}
-                    sx={{ minWidth: 740, height: "100%", display: "flex", flexDirection: "column" }}>
+                    sx={{ minWidth: 836, height: "100%", display: "flex", flexDirection: "column" }}>
                     <Box role="rowgroup">
                         <Box role="row" sx={{ ...rowStyle, height: 40, fontWeight: "bold",
                             borderBottom: 1, borderColor: "divider", pr: `${scrollbarWidth}px` }}>
@@ -153,6 +199,19 @@ function UsersTable({ username }) {
                     </Box>
                 </Box>
             </Box>
+            <DeleteUserDialog
+                open={Boolean(userToDelete)}
+                username={userToDelete?.username}
+                deleting={deleting}
+                error={deleteError}
+                onCancel={() => {
+                    if (!deleting) {
+                        setUserToDelete(null);
+                        setDeleteError("");
+                    }
+                }}
+                onConfirm={handleDeleteConfirm}
+            />
         </>
     );
 }

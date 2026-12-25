@@ -133,6 +133,45 @@ paths:
                 total: 1
         '401':
           $ref: '#/components/responses/Unauthorized'
+  /users/{id}:
+    delete:
+      tags:
+        - Users
+      summary: Delete a user by ID
+      description: Permanently deletes the user with the specified ID.
+      security:
+        - AccessTokenCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+          description: ID of the user to delete.
+      responses:
+        '204':
+          description: The user was deleted.
+        '400':
+          description: Invalid user ID.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: User not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: The user could not be deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /expiration:
     get:
       tags:

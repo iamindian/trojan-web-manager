@@ -13,7 +13,8 @@ Plain text matches anywhere; `*` matches any number of characters (for example
 `alice*smith`). Clearing the field restores all users. Matching case sensitivity
 follows the database collation.
 On a user detail page, administrators can reset the user's numeric password
-independently of renewing the subscription.
+independently of renewing the subscription. Administrators can also delete users
+with a confirmation prompt from either the Users list or a user detail page.
 ![login capture](./captures/login.png?raw=true "login")
 ![query capture](./captures/query.png?raw=true "query")
 ![renew capture](./captures/renew.png?raw=true "renew")

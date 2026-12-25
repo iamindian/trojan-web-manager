@@ -25,6 +25,7 @@ jest.mock("./service/userService.js", () => ({
   extendExpiration: jest.fn(),
   extendExpirationById: jest.fn().mockResolvedValue({ id: 1, delta: 2 }),
   resetPasswordById: jest.fn().mockResolvedValue(true),
+  deleteUserById: jest.fn().mockResolvedValue(true),
 }));
 
 describe("combined Cloud Run service", () => {
@@ -109,6 +110,7 @@ describe("combined Cloud Run service", () => {
     expect(response.body.servers).toEqual([{ url: "/api", description: "This server" }]);
     expect(response.body.paths["/signin"].get).toBeDefined();
     expect(response.body.paths["/extendById"].put.security).toEqual([{ AccessTokenCookie: [] }]);
+    expect(response.body.paths["/users/{id}"].delete.security).toEqual([{ AccessTokenCookie: [] }]);
     await request.get("/docs/swagger-ui.css").expect(200).expect("Content-Type", /text\/css/);
     await request.get("/docs/swagger-ui-bundle.js").expect(200).expect("Content-Type", /javascript/);
     await request.head("/docs").expect(200).expect("Content-Type", /text\/html/);
@@ -125,6 +127,7 @@ describe("combined Cloud Run service", () => {
     await request.get("/api/users").query({ offset: 0, limit: 5 }).expect(401);
     await request.put("/api/extendById").send({ id: 1, quantity: 1 }).expect(401);
     await request.put("/api/resetPassword").send({ id: 1, password: "123" }).expect(401);
+    await request.delete("/api/users/1").expect(401);
   });
 
   it("resets a password only for an authenticated administrator and clears cached users", async () => {
@@ -157,6 +160,36 @@ describe("combined Cloud Run service", () => {
     resetPasswordById.mockRejectedValueOnce(new Error("Database unavailable"));
     await request.put("/api/resetPassword").set("Cookie", cookie)
       .send({ id: 1, password: "123" }).expect(500, { error: "Could not reset password" });
+  });
+
+  it("deletes a user only for an authenticated administrator and clears cached users", async () => {
+    const { deleteUserById } = require("./service/userService.js");
+    const signin = await request.get("/api/signin")
+      .query({ username: "test-admin", password: "test-password" }).expect(200);
+    const cookie = signin.headers["set-cookie"][0].split(";")[0];
+    nodeCache.set("cached-user", "existing");
+    const response = await request.delete("/api/users/42").set("Cookie", cookie).expect(204);
+    expect(response.text).toBe("");
+    expect(deleteUserById).toHaveBeenLastCalledWith(42);
+    expect(nodeCache.has("cached-user")).toBe(false);
+  });
+
+  it("rejects invalid delete requests, missing users, and storage errors", async () => {
+    const { deleteUserById } = require("./service/userService.js");
+    const signin = await request.get("/api/signin")
+      .query({ username: "test-admin", password: "test-password" }).expect(200);
+    const cookie = signin.headers["set-cookie"][0].split(";")[0];
+    deleteUserById.mockClear();
+    for (const id of ["0", "-1", "1x", "abc"]) {
+      await request.delete(`/api/users/${id}`).set("Cookie", cookie).expect(400);
+    }
+    expect(deleteUserById).not.toHaveBeenCalled();
+    deleteUserById.mockResolvedValueOnce(false);
+    await request.delete("/api/users/1").set("Cookie", cookie)
+      .expect(404, { error: "User not found" });
+    deleteUserById.mockRejectedValueOnce(new Error("Database unavailable"));
+    await request.delete("/api/users/1").set("Cookie", cookie)
+      .expect(500, { error: "Could not delete user" });
   });
 
   it("allows username-only expiration lookup without administrator authentication", async () => {

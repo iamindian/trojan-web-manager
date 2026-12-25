@@ -4,7 +4,7 @@ import Koa from "koa";
 import Router from "koa-router";
 import bodyParser from 'koa-body-parser';
 import { Sequelize } from "sequelize";
-import { getUsers, getUserExpiration, addUser, init as userService, extendExpiration, extendExpirationById, resetPasswordById } from "./service/userService.js";
+import { getUsers, getUserExpiration, addUser, init as userService, extendExpiration, extendExpirationById, resetPasswordById, deleteUserById } from "./service/userService.js";
 import { v4 as uuidv4 } from 'uuid';
 import NodeCache from 'node-cache';
 import { createSessionStore } from "./session-store.js";
@@ -90,11 +90,16 @@ async function setToken(ctx) {
   ctx.cookies.set('access_token', newToken, { httpOnly: true, secure: ctx.secure, sameSite: "lax" });
   ctx.status = 200;
 }
+const isValidUserId = function (id) {
+  return typeof id === "number"
+    ? Number.isSafeInteger(id) && id > 0
+    : typeof id === "string" && /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id));
+}
 async function start() {
   await userModel(sequelize);
   await userService(sequelize);
   app.use(bodyParser());
-  router.use(["/users", "/extend", "/extendById", "/adduser", "/resetPassword"], userAuth())
+  router.use(["/users", "/users/:id", "/extend", "/extendById", "/adduser", "/resetPassword"], userAuth())
   router
     .get("/signin", async (ctx, next) => {
       const username = ctx.request.query.username;
@@ -187,10 +192,7 @@ async function start() {
     })
     .put("/resetPassword", async (ctx) => {
       const { id, password } = ctx.request.body || {};
-      const validId = typeof id === "number"
-        ? Number.isSafeInteger(id) && id > 0
-        : typeof id === "string" && /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id));
-      if (!validId || typeof password !== "string" || !/^[0-9]+$/.test(password)) {
+      if (!isValidUserId(id) || typeof password !== "string" || !/^[0-9]+$/.test(password)) {
         ctx.status = 400;
         ctx.body = { error: "A valid user ID and numeric password are required" };
         return;
@@ -207,6 +209,27 @@ async function start() {
         console.error("Failed to reset user password", e);
         ctx.status = 500;
         ctx.body = { error: "Could not reset password" };
+      }
+    })
+    .delete("/users/:id", async (ctx) => {
+      const { id } = ctx.params;
+      if (!isValidUserId(id)) {
+        ctx.status = 400;
+        ctx.body = { error: "A valid user ID is required" };
+        return;
+      }
+      try {
+        if (!await deleteUserById(Number(id))) {
+          ctx.status = 404;
+          ctx.body = { error: "User not found" };
+          return;
+        }
+        nodeCache.flushAll();
+        ctx.status = 204;
+      } catch (e) {
+        console.error("Failed to delete user", e);
+        ctx.status = 500;
+        ctx.body = { error: "Could not delete user" };
       }
     })
     .post("/adduser", async (ctx, next) => {

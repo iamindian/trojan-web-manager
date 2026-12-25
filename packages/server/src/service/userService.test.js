@@ -1,5 +1,5 @@
 import { Op, QueryTypes } from "sequelize";
-import { init, getUsers, getUserExpiration, resetPasswordById } from "./userService.js";
+import { init, getUsers, getUserExpiration, resetPasswordById, deleteUserById } from "./userService.js";
 import { ssh224 } from "../utils/index.js";
 
 describe("username search", () => {
@@ -72,5 +72,22 @@ describe("password reset", () => {
     await init({ models: { User: { findOne } } });
     await expect(resetPasswordById(42, "123")).resolves.toBe(false);
     await expect(resetPasswordById(42, "123")).rejects.toThrow("save failed");
+  });
+});
+
+describe("user deletion", () => {
+  it("deletes the matching user by ID and reports whether a row was removed", async () => {
+    const destroy = jest.fn().mockResolvedValueOnce(1).mockResolvedValueOnce(0);
+    await init({ models: { User: { destroy } } });
+    await expect(deleteUserById(42)).resolves.toBe(true);
+    expect(destroy).toHaveBeenCalledWith({ where: { id: 42 } });
+    await expect(deleteUserById(99)).resolves.toBe(false);
+    expect(destroy).toHaveBeenCalledWith({ where: { id: 99 } });
+  });
+
+  it("propagates destroy errors", async () => {
+    const destroy = jest.fn().mockRejectedValue(new Error("destroy failed"));
+    await init({ models: { User: { destroy } } });
+    await expect(deleteUserById(42)).rejects.toThrow("destroy failed");
   });
 });
